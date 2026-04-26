@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A2E1F">
+<title>مالي — خطتك المالية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1A7A52;
+    --green-light: #EAF7F0;
+    --green-dark: #0A2E1F;
+    --green-mid: #2AA86E;
+    --red: #D94040;
+    --red-light: #FFF0F0;
+    --amber: #E8A020;
+    --amber-light: #FFF8E8;
+    --text: #1A1A1A;
+    --text-2: #555;
+    --text-3: #999;
+    --bg: #F5F4EF;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.07);
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: 'IBM Plex Sans Arabic', sans-serif; background: var(--bg); color: var(--text); direction: rtl; }
+  body { overflow-x: hidden; }
+
+  /* Layout */
+  .app { display: flex; flex-direction: column; min-height: 100vh; max-width: 430px; margin: 0 auto; }
+  .content { flex: 1; overflow-y: auto; padding-bottom: 90px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Status / Header */
+  .top-bar { background: var(--green-dark); color: white; padding: 52px 20px 20px; position: relative; }
+  .top-bar-title { font-size: 13px; opacity: 0.6; margin-bottom: 2px; }
+  .top-bar-name { font-size: 22px; font-weight: 500; }
+  .top-bar-date { font-size: 12px; opacity: 0.5; margin-top: 4px; }
+
+  /* Hero card */
+  .hero { background: var(--green); margin: -1px 16px 0; border-radius: var(--radius); padding: 22px; color: white; position: relative; overflow: hidden; }
+  .hero::before { content:''; position:absolute; top:-30px; left:-30px; width:120px; height:120px; background:rgba(255,255,255,0.04); border-radius:50%; }
+  .hero-label { font-size: 12px; opacity: 0.75; margin-bottom: 6px; }
+  .hero-amount { font-size: 38px; font-weight: 600; letter-spacing: -1px; line-height: 1; }
+  .hero-sub { font-size: 12px; opacity: 0.65; margin-top: 6px; }
+  .hero-row { display: flex; justify-content: space-between; align-items: flex-end; }
+  .hero-badge { background: rgba(255,255,255,0.15); border-radius: 20px; padding: 4px 12px; font-size: 11px; }
+  .progress-wrap { margin-top: 16px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.75; margin-bottom: 6px; }
+  .progress-track { background: rgba(255,255,255,0.2); border-radius: 8px; height: 7px; }
+  .progress-fill { background: #7FFFD4; border-radius: 8px; height: 7px; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
+
+  /* Safe to spend */
+  .spend-card { background: var(--surface); margin: 14px 16px 0; border-radius: var(--radius); padding: 16px 18px; border: 0.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .spend-left .lbl { font-size: 12px; color: var(--text-3); margin-bottom: 4px; }
+  .spend-left .amt { font-size: 28px; font-weight: 600; color: var(--text); }
+  .spend-badge { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .badge-ok { background: var(--green-light); color: var(--green); }
+  .badge-warn { background: var(--amber-light); color: var(--amber); }
+  .badge-danger { background: var(--red-light); color: var(--red); }
+
+  /* Alert */
+  .alert { margin: 12px 16px 0; border-radius: var(--radius-sm); padding: 13px 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .alert-danger { background: var(--red-light); border: 0.5px solid #F5C0C0; }
+  .alert-ok { background: var(--green-light); border: 0.5px solid #B0E8CC; }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .alert-body .title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .alert-danger .title { color: var(--red); }
+  .alert-ok .title { color: var(--green); }
+  .alert-body .desc { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+
+  /* Section title */
+  .sec-title { font-size: 12px; font-weight: 500; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px; margin: 20px 16px 8px; }
+
+  /* Budget rows */
+  .budget-card { background: var(--surface); margin: 0 16px 8px; border-radius: var(--radius-sm); padding: 14px 16px; border: 0.5px solid var(--border); }
+  .budget-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .budget-name { font-size: 14px; color: var(--text); }
+  .budget-nums { font-size: 12px; color: var(--text-3); }
+  .budget-nums b { color: var(--text); font-weight: 500; }
+  .bar-track { background: #F0EFE8; border-radius: 6px; height: 5px; }
+  .bar-fill { border-radius: 6px; height: 5px; transition: width 0.6s ease; }
+  .bar-green { background: var(--green); }
+  .bar-amber { background: var(--amber); }
+  .bar-red { background: var(--red); }
+
+  /* Fixed expenses */
+  .exp-card { background: var(--surface); margin: 0 16px 8px; border-radius: var(--radius-sm); border: 0.5px solid var(--border); overflow: hidden; }
+  .exp-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 0.5px solid var(--border); font-size: 14px; }
+  .exp-row:last-child { border-bottom: none; }
+  .exp-name { color: var(--text-2); }
+  .exp-val { font-weight: 500; color: var(--text); }
+  .exp-total { background: #F8F8F4; }
+  .exp-total .exp-name { color: var(--text); font-weight: 600; }
+  .exp-total .exp-val { color: var(--red); font-size: 16px; }
+
+  /* Daily plan */
+  .daily-hero { background: var(--green-dark); margin: 0 16px; border-radius: var(--radius); padding: 22px 20px; color: white; }
+  .daily-hero .lbl { font-size: 12px; opacity: 0.6; margin-bottom: 6px; }
+  .daily-hero .big { font-size: 42px; font-weight: 600; letter-spacing: -1px; }
+  .daily-hero .sub { font-size: 12px; opacity: 0.6; margin-top: 6px; }
+  .daily-row { background: var(--surface); margin: 0 16px 8px; border-radius: var(--radius-sm); padding: 14px 16px; border: 0.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .daily-row .name { font-size: 14px; color: var(--text-2); }
+  .daily-row .val { font-size: 15px; font-weight: 600; color: var(--text); }
+  .daily-row .val.green { color: var(--green); }
+  .daily-row .val.red { color: var(--red); }
+
+  /* Editable input */
+  .edit-card { background: var(--surface); margin: 0 16px 8px; border-radius: var(--radius-sm); border: 0.5px solid var(--border); overflow: hidden; }
+  .edit-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 0.5px solid var(--border); }
+  .edit-row:last-child { border-bottom: none; }
+  .edit-label { font-size: 14px; color: var(--text-2); }
+  .edit-input { width: 100px; text-align: left; border: 0.5px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 14px; font-family: inherit; background: #F8F8F4; color: var(--text); direction: ltr; }
+  .edit-input:focus { outline: none; border-color: var(--green); }
+
+  /* Save button */
+  .save-btn { display: block; background: var(--green); color: white; border: none; border-radius: var(--radius-sm); padding: 14px; font-size: 15px; font-family: inherit; font-weight: 500; width: calc(100% - 32px); margin: 12px 16px; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+  .save-btn:active { background: #145E40; transform: scale(0.98); }
+
+  /* Progress page */
+  .progress-card { background: var(--surface); margin: 0 16px 12px; border-radius: var(--radius); border: 0.5px solid var(--border); padding: 20px; }
+  .months-grid { display: flex; align-items: flex-end; gap: 8px; height: 100px; }
+  .month-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .month-bar { width: 100%; background: var(--green); border-radius: 4px 4px 0 0; transition: height 0.6s ease; opacity: 0.7; }
+  .month-bar.current { opacity: 1; }
+  .month-lbl { font-size: 10px; color: var(--text-3); }
+  .month-amt { font-size: 9px; color: var(--green); font-weight: 500; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 12px; }
+  .stat-box { background: var(--surface); border-radius: var(--radius-sm); border: 0.5px solid var(--border); padding: 14px; }
+  .stat-lbl { font-size: 11px; color: var(--text-3); margin-bottom: 6px; }
+  .stat-val { font-size: 22px; font-weight: 600; color: var(--text); }
+  .stat-val.green { color: var(--green); }
+
+  /* Tab bar */
+  .tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 0.5px solid var(--border); display: flex; padding: 8px 0 24px; z-index: 100; }
+  .tab { flex: 1; text-align: center; cursor: pointer; padding: 4px 0; }
+  .tab-icon { font-size: 22px; display: block; margin-bottom: 2px; }
+  .tab-lbl { font-size: 10px; color: var(--text-3); }
+  .tab.active .tab-lbl { color: var(--green); font-weight: 500; }
+
+  /* Toast */
+  .toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%) translateY(-80px); background: #1A1A1A; color: white; padding: 12px 20px; border-radius: 30px; font-size: 13px; z-index: 999; transition: transform 0.35s cubic-bezier(.4,0,.2,1); white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Slider in settings */
+  .slider-wrap { background: var(--surface); margin: 0 16px 8px; border-radius: var(--radius-sm); border: 0.5px solid var(--border); padding: 16px; }
+  .slider-lbl { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; }
+  .slider-val { font-weight: 600; color: var(--green); }
+  input[type=range] { width: 100%; accent-color: var(--green); }
+  .slider-bounds { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+  /* Scrollbar hide */
+  .content::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="content" id="content">
+
+    <!-- HOME PAGE -->
+    <div class="page active" id="page-home">
+      <div class="top-bar">
+        <div class="top-bar-title">مرحباً بك</div>
+        <div class="top-bar-name">محمد 👋</div>
+        <div class="top-bar-date" id="today-date"></div>
+      </div>
+
+      <div class="hero" style="margin-top:16px;">
+        <div class="hero-row">
+          <div>
+            <div class="hero-label">💰 التوفير الإلزامي — مدفوع أولاً</div>
+            <div class="hero-amount">٢٬٥٠٠ ر.س</div>
+            <div class="hero-sub">مبدأ ادفع نفسك أولاً ✓</div>
+          </div>
+          <div class="hero-badge">شهر أبريل</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>صندوق الطوارئ</span>
+            <span id="ef-pct">٤٣٪</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="ef-bar" style="width:43%;"></div>
+          </div>
+          <div class="progress-label" style="margin-top:5px;">
+            <span id="ef-saved">١٢٬٩٧٥ ر.س</span>
+            <span>الهدف: ٣٠٬٠٠٠ ر.س</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spend-card">
+        <div class="spend-left">
+          <div class="lbl">المتاح الفعلي للإنفاق</div>
+          <div class="amt" id="home-avail">٦٬٠٧٥ ر.س</div>
+        </div>
+        <div class="spend-badge badge-ok" id="home-badge">✅ آمن</div>
+      </div>
+
+      <div class="alert alert-ok" id="home-alert">
+        <div class="alert-icon">✅</div>
+        <div class="alert-body">
+          <div class="title">أنت في المسار الصحيح</div>
+          <div class="desc">حافظ على الميزانية اليومية ١٢٥ ر.س وستكمل شهرك بسلام.</div>
+        </div>
+      </div>
+
+      <div class="sec-title">الميزانية الشهرية</div>
+
+      <div class="budget-card">
+        <div class="budget-top">
+          <span class="budget-name">🛒 البقالة والمواد</span>
+          <span class="budget-nums"><b id="groc-spent">١٬٢٠٠</b> / ١٬٥٠٠ ر.س</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill bar-green" id="groc-bar" style="width:80%;"></div></div>
+      </div>
+
+      <div class="budget-card">
+        <div class="budget-top">
+          <span class="budget-name">👨‍👩‍👧 مصروف العائلة</span>
+          <span class="budget-nums"><b id="fam-spent">٨٠٠</b> / ١٬٠٠٠ ر.س</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill bar-green" id="fam-bar" style="width:80%;"></div></div>
+      </div>
+
+      <div class="budget-card">
+        <div class="budget-top">
+          <span class="budget-name">🎯 مصاريف مرنة</span>
+          <span class="budget-nums"><b id="flex-spent">١٬٦٠٠</b> / <span id="flex-limit">٢٬٠٧٥</span> ر.س</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill bar-green" id="flex-bar" style="width:77%;"></div></div>
+      </div>
+
+      <div class="budget-card">
+        <div class="budget-top">
+          <span class="budget-name">🏥 احتياطي طوارئ شهري</span>
+          <span class="budget-nums"><b>٢٥٠</b> / ٥٠٠ ر.س</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill bar-amber" style="width:50%;"></div></div>
+      </div>
+
+      <div class="sec-title">المصاريف الثابتة</div>
+      <div class="exp-card">
+        <div class="exp-row"><span class="exp-name">قرض</span><span class="exp-val">٥٬٠٠٠ ر.س</span></div>
+        <div class="exp-row"><span class="exp-name">إيجار (بلد + الرياض)</span><span class="exp-val">٣٬١٠٠ ر.س</span></div>
+        <div class="exp-row"><span class="exp-name">عمالة منزلية</span><span class="exp-val">١٬٠٠٠ ر.س</span></div>
+        <div class="exp-row"><span class="exp-name">ديون العائلة</span><span class="exp-val">١٬٠٠٠ ر.س</span></div>
+        <div class="exp-row"><span class="exp-name">جوال + كهرباء</span><span class="exp-val">٩٠٩ ر.س</span></div>
+        <div class="exp-row exp-total"><span class="exp-name">إجمالي الثابت</span><span class="exp-val">١١٬٠٠٩ ر.س</span></div>
+      </div>
+    </div>
+
+    <!-- DAILY PLAN PAGE -->
+    <div class="page" id="page-daily">
+      <div class="top-bar">
+        <div class="top-bar-title">خطتك اليومية</div>
+        <div class="top-bar-name">١٢٥ ريال / يوم</div>
+        <div class="top-bar-date" id="daily-date"></div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="daily-hero">
+          <div class="lbl">ميزانيتك اليوم</div>
+          <div class="big">١٢٥ ر.س</div>
+          <div class="sub">إذا التزمت كل يوم ← ٣٬٧٥٠ ر.س شهرياً تحت السيطرة</div>
+        </div>
+      </div>
+
+      <div class="sec-title">توزيع اليوم المقترح</div>
+
+      <div class="daily-row">
+        <span class="name">☕ فطور + قهوة</span>
+        <span class="val" id="d-break">٢٠ ر.س</span>
+      </div>
+      <div class="daily-row">
+        <span class="name">🍽️ غداء</span>
+        <span class="val" id="d-lunch">٣٥ ر.س</span>
+      </div>
+      <div class="daily-row">
+        <span class="name">🚗 مواصلات / وقود</span>
+        <span class="val" id="d-trans">٣٠ ر.س</span>
+      </div>
+      <div class="daily-row">
+        <span class="name">🛍️ مشتريات صغيرة</span>
+        <span class="val" id="d-misc">٢٠ ر.س</span>
+      </div>
+      <div class="daily-row">
+        <span class="name">🔒 احتياطي اليوم</span>
+        <span class="val green" id="d-reserve">٢٠ ر.س</span>
+      </div>
+      <div class="daily-row" style="border-top: 1.5px solid var(--border); background: #F8F8F4;">
+        <span class="name" style="font-weight:600; color:var(--text);">المجموع</span>
+        <span class="val" id="d-total">١٢٥ ر.س</span>
+      </div>
+
+      <div class="sec-title">تتبع إنفاقك اليوم</div>
+
+      <div class="edit-card">
+        <div class="edit-row">
+          <span class="edit-label">فطور + قهوة</span>
+          <input class="edit-input" type="number" id="in-break" value="0" placeholder="0" onchange="recalcDaily()">
+        </div>
+        <div class="edit-row">
+          <span class="edit-label">غداء</span>
+          <input class="edit-input" type="number" id="in-lunch" value="0" placeholder="0" onchange="recalcDaily()">
+        </div>
+        <div class="edit-row">
+          <span class="edit-label">مواصلات</span>
+          <input class="edit-input" type="number" id="in-trans" value="0" placeholder="0" onchange="recalcDaily()">
+        </div>
+        <div class="edit-row">
+          <span class="edit-label">مشتريات / أخرى</span>
+          <input class="edit-input" type="number" id="in-misc" value="0" placeholder="0" onchange="recalcDaily()">
+        </div>
+      </div>
+
+      <div class="spend-card" style="margin-top:0;">
+        <div class="spend-left">
+          <div class="lbl">أنفقت اليوم</div>
+          <div class="amt" id="daily-spent">٠ ر.س</div>
+        </div>
+        <div>
+          <div class="lbl" style="text-align:left;">متبقي</div>
+          <div class="amt" id="daily-remain" style="text-align:left;">١٢٥ ر.س</div>
+        </div>
+      </div>
+
+      <div class="alert alert-ok" id="daily-alert">
+        <div class="alert-icon">✅</div>
+        <div class="alert-body">
+          <div class="title">ممتاز!</div>
+          <div class="desc" id="daily-msg">لم تنفق شيئاً بعد. ابدأ بتسجيل مصاريفك.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS PAGE -->
+    <div class="page" id="page-progress">
+      <div class="top-bar">
+        <div class="top-bar-title">مسار التوفير</div>
+        <div class="top-bar-name">صندوق الطوارئ</div>
+      </div>
+
+      <div style="margin-top:16px; margin-bottom:12px;">
+        <div class="hero">
+          <div class="hero-label">هدفك: ٣٠٬٠٠٠ ر.س</div>
+          <div class="hero-amount" id="prog-saved">١٢٬٩٧٥ ر.س</div>
+          <div class="hero-sub">وصلت ٤٣٪ من هدفك 🎯</div>
+          <div class="progress-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="prog-bar" style="width:43%;"></div>
+            </div>
+            <div class="progress-label" style="margin-top:6px;">
+              <span>متبقي: <b id="prog-remain">١٧٬٠٢٥ ر.س</b></span>
+              <span id="prog-months">حوالي ٧ أشهر</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-lbl">توفير شهري</div>
+          <div class="stat-val green">٢٬٥٠٠</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">أشهر مكتملة</div>
+          <div class="stat-val">٥</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">نسبة التقدم</div>
+          <div class="stat-val green" id="prog-pct-stat">٤٣٪</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">الهدف</div>
+          <div class="stat-val">٣٠٬٠٠٠</div>
+        </div>
+      </div>
+
+      <div class="sec-title">آخر ٦ أشهر</div>
+      <div class="progress-card">
+        <div class="months-grid" id="months-chart"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;" id="months-labels"></div>
+      </div>
+
+      <div class="sec-title">توزيع الراتب</div>
+      <div class="exp-card">
+        <div class="exp-row"><span class="exp-name">الراتب الكامل</span><span class="exp-val">٢٤٬٠٨٤ ر.س</span></div>
+        <div class="exp-row"><span class="exp-name" style="color:var(--green);">− توفير إلزامي</span><span class="exp-val" style="color:var(--green);">٢٬٥٠٠ ر.س</span></div>
+        <div class="exp-row"><span class="exp-name">− مصاريف ثابتة</span><span class="exp-val">١١٬٠٠٩ ر.س</span></div>
+        <div class="exp-row exp-total"><span class="exp-name">متاح للإنفاق</span><span class="exp-val" style="color:var(--green);font-size:16px;">٦٬٠٧٥ ر.س</span></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="top-bar">
+        <div class="top-bar-title">التخصيص</div>
+        <div class="top-bar-name">اضبط خطتك</div>
+      </div>
+
+      <div class="sec-title" style="margin-top:20px;">هدف التوفير الشهري</div>
+      <div class="slider-wrap">
+        <div class="slider-lbl">
+          <span>ادفع نفسك أولاً</span>
+          <span class="slider-val" id="save-display">٢٬٥٠٠ ر.س</span>
+        </div>
+        <input type="range" min="500" max="6000" step="100" value="2500" id="save-slider" oninput="updateSaveGoal(this.value)">
+        <div class="slider-bounds"><span>٥٠٠</span><span>٦٬٠٠٠</span></div>
+      </div>
+
+      <div class="sec-title">حدود الإنفاق الشهري</div>
+      <div class="edit-card">
+        <div class="edit-row">
+          <span class="edit-label">🛒 البقالة</span>
+          <input class="edit-input" type="number" id="lim-groc" value="1500" onchange="updateLimits()">
+        </div>
+        <div class="edit-row">
+          <span class="edit-label">👨‍👩‍👧 مصروف العائلة</span>
+          <input class="edit-input" type="number" id="lim-fam" value="1000" onchange="updateLimits()">
+        </div>
+        <div class="edit-row">
+          <span class="edit-label">🎯 مصاريف مرنة</span>
+          <input class="edit-input" type="number" id="lim-flex" value="2075" onchange="updateLimits()">
+        </div>
+        <div class="edit-row">
+          <span class="edit-label">🏥 احتياطي طوارئ</span>
+          <input class="edit-input" type="number" id="lim-emerg" value="500" onchange="updateLimits()">
+        </div>
+      </div>
+
+      <div class="sec-title">صندوق الطوارئ</div>
+      <div class="slider-wrap">
+        <div class="slider-lbl">
+          <span>المدخر حتى الآن</span>
+          <span class="slider-val" id="saved-display">١٢٬٩٧٥ ر.س</span>
+        </div>
+        <input type="range" min="0" max="30000" step="500" value="12975" id="saved-slider" oninput="updateSaved(this.value)">
+        <div class="slider-bounds"><span>٠</span><span>٣٠٬٠٠٠</span></div>
+      </div>
+
+      <button class="save-btn" onclick="saveSettings()">💾 حفظ التغييرات</button>
+
+      <div style="margin: 0 16px 32px; padding: 16px; background: var(--green-light); border-radius: var(--radius-sm); text-align:center;">
+        <div style="font-size:13px;color:var(--green);font-weight:500;">⏱ ستصل لهدفك تقريباً في</div>
+        <div style="font-size:22px;font-weight:600;color:var(--green-dark);margin-top:4px;" id="eta-display">نوفمبر ٢٠٢٥</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:4px;">بالحفاظ على التوفير الشهري</div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+
+  <!-- Tab bar -->
+  <div class="tabbar">
+    <div class="tab active" onclick="goTab('home',this)">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-lbl">الرئيسية</span>
+    </div>
+    <div class="tab" onclick="goTab('daily',this)">
+      <span class="tab-icon">📅</span>
+      <span class="tab-lbl">اليومي</span>
+    </div>
+    <div class="tab" onclick="goTab('progress',this)">
+      <span class="tab-icon">📈</span>
+      <span class="tab-lbl">التقدم</span>
+    </div>
+    <div class="tab" onclick="goTab('settings',this)">
+      <span class="tab-icon">⚙️</span>
+      <span class="tab-lbl">الإعدادات</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ──
+const state = {
+  saveGoal: 2500,
+  savedSoFar: 12975,
+  efTarget: 30000,
+  limits: { groc:1500, fam:1000, flex:2075, emerg:500 },
+  spent:  { groc:1200, fam:800, flex:1600, emerg:250 },
+  salary: 24084,
+  fixed:  11009,
+  dailyBudget: 125,
+};
+
+const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const SHORT = ['ينا','فبر','مار','أبر','ماي','يون','يول','أغس','سبت','أكت','نوف','ديس'];
+
+// ── Helpers ──
+function toAr(n) {
+  return Math.round(n).toLocaleString('ar-EG');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ── Navigation ──
+function goTab(name, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('content').scrollTop = 0;
+  if(name==='progress') renderChart();
+}
+
+// ── Date ──
+function initDates() {
+  const now = new Date();
+  const d = now.toLocaleDateString('ar-SA', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  ['today-date','daily-date'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = d;
+  });
+}
+
+// ── Available income ──
+function getAvailable() {
+  return state.salary - state.saveGoal - state.fixed;
+}
+
+// ── Home update ──
+function updateHome() {
+  const avail = getAvailable();
+  document.getElementById('home-avail').textContent = toAr(avail) + ' ر.س';
+  const totalSpent = Object.values(state.spent).reduce((a,b)=>a+b,0);
+  const remaining = avail - totalSpent;
+  const badge = document.getElementById('home-badge');
+  const alert = document.getElementById('home-alert');
+  if(remaining < 0) {
+    badge.className = 'spend-badge badge-danger';
+    badge.textContent = '⚠️ تجاوز';
+    alert.className = 'alert alert-danger';
+    alert.innerHTML = `<div class="alert-icon">⚠️</div><div class="alert-body"><div class="title">تحذير: تجاوزت الميزانية</div><div class="desc">أنت تأكل في مدخراتك. راجع المصاريف فوراً.</div></div>`;
+  } else if(remaining < 500) {
+    badge.className = 'spend-badge badge-warn';
+    badge.textContent = '⚡ تنبيه';
+    alert.className = 'alert alert-danger';
+    alert.innerHTML = `<div class="alert-icon">⚡</div><div class="alert-body"><div class="title">تنبيه: المتبقي قليل</div><div class="desc">تبقى أقل من ٥٠٠ ر.س. تباطأ في الإنفاق.</div></div>`;
+  } else {
+    badge.className = 'spend-badge badge-ok';
+    badge.textContent = '✅ آمن';
+    alert.className = 'alert alert-ok';
+    alert.innerHTML = `<div class="alert-icon">✅</div><div class="alert-body"><div class="title">أنت في المسار الصحيح</div><div class="desc">حافظ على الميزانية اليومية ١٢٥ ر.س وستكمل شهرك بسلام.</div></div>`;
+  }
+  // EF progress
+  const pct = Math.min(100, Math.round((state.savedSoFar / state.efTarget)*100));
+  document.getElementById('ef-pct').textContent = toAr(pct) + '٪';
+  document.getElementById('ef-bar').style.width = pct + '%';
+  document.getElementById('ef-saved').textContent = toAr(state.savedSoFar) + ' ر.س';
+  // Budget bars
+  renderBudgetBar('groc','groc');
+  renderBudgetBar('fam','fam');
+  renderBudgetBar('flex','flex');
+}
+
+function renderBudgetBar(key, prefix) {
+  const pct = Math.min(105, Math.round((state.spent[key]/state.limits[key])*100));
+  const barEl = document.getElementById(prefix+'-bar');
+  if(!barEl) return;
+  barEl.style.width = Math.min(100,pct)+'%';
+  barEl.className = 'bar-fill ' + (pct>=100?'bar-red':pct>=80?'bar-amber':'bar-green');
+}
+
+// ── Daily plan ──
+function recalcDaily() {
+  const vals = ['break','lunch','trans','misc'].map(k=>parseFloat(document.getElementById('in-'+k).value)||0);
+  const total = vals.reduce((a,b)=>a+b,0);
+  const remain = state.dailyBudget - total;
+  document.getElementById('daily-spent').textContent = toAr(total) + ' ر.س';
+  document.getElementById('daily-remain').textContent = toAr(remain) + ' ر.س';
+  const alertEl = document.getElementById('daily-alert');
+  const msgEl = document.getElementById('daily-msg');
+  if(total === 0) {
+    alertEl.className = 'alert alert-ok';
+    alertEl.querySelector('.title').textContent = 'ممتاز!';
+    msgEl.textContent = 'لم تنفق شيئاً بعد. ابدأ بتسجيل مصاريفك.';
+  } else if(remain < 0) {
+    alertEl.className = 'alert alert-danger';
+    alertEl.querySelector('.title').textContent = '⚠️ تجاوزت الحد اليومي!';
+    msgEl.textContent = `تجاوزت بـ ${toAr(Math.abs(remain))} ر.س. هذا يؤثر على خطة التوفير.`;
+  } else if(remain < 25) {
+    alertEl.className = 'alert alert-danger';
+    alertEl.querySelector('.title').textContent = '⚡ اقتربت من الحد';
+    msgEl.textContent = `متبقي ${toAr(remain)} ر.س فقط لهذا اليوم.`;
+  } else {
+    alertEl.className = 'alert alert-ok';
+    alertEl.querySelector('.title').textContent = 'على المسار ✓';
+    msgEl.textContent = `متبقي ${toAr(remain)} ر.س. استمر.`;
+  }
+}
+
+// ── Progress chart ──
+const monthData = [2500, 2500, 2200, 2500, 2500, 2275];
+const monthNames = ['نوف','ديس','ينا','فبر','مار','أبر'];
+function renderChart() {
+  const chartEl = document.getElementById('months-chart');
+  const lblsEl = document.getElementById('months-labels');
+  const max = Math.max(...monthData);
+  chartEl.innerHTML = '';
+  lblsEl.innerHTML = '';
+  monthData.forEach((val,i) => {
+    const h = Math.round((val/max)*90);
+    const col = document.createElement('div');
+    col.className = 'month-col';
+    const isCurr = i === monthData.length-1;
+    col.innerHTML = `<div class="month-bar${isCurr?' current':''}" style="height:${h}px; flex-shrink:0;"></div><div class="month-lbl">${monthNames[i]}</div><div class="month-amt">${toAr(val/1000)}K</div>`;
+    chartEl.appendChild(col);
+  });
+  // EF progress
+  const pct = Math.min(100, Math.round((state.savedSoFar/state.efTarget)*100));
+  document.getElementById('prog-bar').style.width = pct+'%';
+  document.getElementById('prog-pct-stat').textContent = pct+'٪';
+  document.getElementById('prog-saved').textContent = toAr(state.savedSoFar)+' ر.س';
+  const rem = state.efTarget - state.savedSoFar;
+  document.getElementById('prog-remain').textContent = toAr(rem)+' ر.س';
+  const months = Math.ceil(rem / state.saveGoal);
+  document.getElementById('prog-months').textContent = 'حوالي '+toAr(months)+' أشهر';
+}
+
+// ── Settings ──
+function updateSaveGoal(val) {
+  state.saveGoal = parseInt(val);
+  document.getElementById('save-display').textContent = toAr(val)+' ر.س';
+  updateETA();
+  updateHome();
+}
+function updateSaved(val) {
+  state.savedSoFar = parseInt(val);
+  document.getElementById('saved-display').textContent = toAr(val)+' ر.س';
+  updateETA();
+}
+function updateLimits() {
+  state.limits.groc = parseInt(document.getElementById('lim-groc').value)||1500;
+  state.limits.fam  = parseInt(document.getElementById('lim-fam').value)||1000;
+  state.limits.flex = parseInt(document.getElementById('lim-flex').value)||2075;
+  state.limits.emerg = parseInt(document.getElementById('lim-emerg').value)||500;
+  document.getElementById('flex-limit').textContent = toAr(state.limits.flex);
+}
+function updateETA() {
+  const rem = state.efTarget - state.savedSoFar;
+  const months = Math.max(0, Math.ceil(rem/state.saveGoal));
+  const now = new Date();
+  now.setMonth(now.getMonth()+months);
+  const ar = now.toLocaleDateString('ar-SA',{year:'numeric',month:'long'});
+  document.getElementById('eta-display').textContent = ar;
+}
+function saveSettings() {
+  updateLimits();
+  updateHome();
+  showToast('✅ تم حفظ التغييرات');
+}
+
+// ── Init ──
+initDates();
+updateHome();
+updateETA();
+</script>
+</body>
+</html>
